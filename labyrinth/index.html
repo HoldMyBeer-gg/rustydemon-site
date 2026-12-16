@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16241f">
+<title>Labyrinth</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+  body { background: radial-gradient(ellipse at 50% 35%, #35524a, #16241f 75%); color: #f1e4c8; font: 18px/1.4 Georgia, serif;
+         display: flex; flex-direction: column; align-items: center; height: 100dvh;
+         padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+  header { width: 100%; display: flex; justify-content: space-between; padding: 2px 6px 8px; font-variant-numeric: tabular-nums; }
+  main { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
+  #box { width: min(100cqw, calc(100cqh * 0.6364)); aspect-ratio: 420 / 660; padding: min(2.4cqw, 1.5cqh);
+         background: linear-gradient(135deg, #7a4523, #54290f 55%, #6d3b1c); border-radius: 10px; box-shadow: 0 14px 34px #0009, inset 0 0 0 2px #93582f; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 3px; }
+  #card { position: fixed; inset: 0; display: grid; place-items: center; background: #0f1a16aa; padding: 24px; }
+  #card[hidden] { display: none; }
+  #card > div { background: #f5ead2; color: #3a2412; border-radius: 10px; padding: 28px 26px; text-align: center; max-width: 340px; box-shadow: 0 14px 40px #000b; }
+  h1 { font-size: 30px; font-weight: normal; line-height: 1.2; }
+  p { margin: 12px 0 22px; text-wrap: balance; }
+  button { font: 24px Georgia, serif; color: #fff6e2; background: #8f2f22; border: 0; border-radius: 8px; padding: 14px 44px; min-height: 60px; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #3a2412; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header><span id="time">0.0</span><span id="best"></span></header>
+<main><div id="box"><canvas id="c"></canvas></div></main>
+<div id="card"><div><h1 id="head">Labyrinth</h1><p id="text">Tilt your phone to roll the silver ball home. Mind the holes!</p><button id="go">Start</button></div></div>
+<script type="module">
+import { neutral, tiltFrom, newBall, step, LEVEL as L } from './game.mjs';
+
+const $ = s => document.querySelector(s);
+const canvas = $('#c'), ctx = canvas.getContext('2d');
+let ball = newBall(), state = 'card', since = 0, clock = 0, best = null;
+let felt = null, flat = null, tilt = { right: 0, away: 0 }, keys = {}, buzzed = 0, awake = null;
+try { best = Number(localStorage.getItem('labyrinth-best')) || null; } catch {}
+
+// ---- feeling the tilt
+addEventListener('devicemotion', e => {
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x === null) return;
+  const now = [g.x, g.y, g.z], k = 1 - Math.exp(-(e.interval || 16) / 50); // smooth out hand shake
+  felt = felt ? felt.map((v, i) => v + (now[i] - v) * k) : now;
+  if (flat) tilt = tiltFrom(felt, flat);
+});
+const setFlat = () => { if (felt) { flat = neutral(felt, screen.orientation?.angle ?? 0); tilt = { right: 0, away: 0 }; } };
+screen.orientation?.addEventListener('change', () => setTimeout(setFlat, 400));
+addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { keys[e.key] = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { keys[e.key] = 0; });
+
+// ---- sound and buzz
+let audio;
+function knock(speed) {
+  const now = performance.now();
+  if (speed < 45 || now - buzzed < 70) return;
+  buzzed = now;
+  navigator.vibrate?.(Math.min(28, 6 + speed / 16));
+  if (audio?.state !== 'running') return;
+  const t = audio.currentTime, o = audio.createOscillator(), v = audio.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(130, t + 0.05);
+  v.gain.setValueAtTime(Math.min(0.4, speed / 700), t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(v).connect(audio.destination); o.start(t); o.stop(t + 0.09);
+}
+
+// ---- starting
+async function stayAwake() { try { awake = await navigator.wakeLock?.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state !== 'card') stayAwake(); });
+function card(head, text, go) {
+  $('#head').textContent = head; $('#text').textContent = text; $('#go').textContent = go;
+  $('#card').hidden = false;
+  state = 'card';
+}
+$('#go').addEventListener('click', async () => {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  try { // iPhones ask first, and only right after a tap
+    if (window.DeviceMotionEvent?.requestPermission && await DeviceMotionEvent.requestPermission() !== 'granted')
+      return card('No tilt', 'The game needs to feel the phone move. Close this page, open it again, and choose Allow.', 'Try again');
+  } catch {}
+  try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
+  try { await screen.orientation?.lock?.('portrait'); } catch {}
+  stayAwake();
+  $('#card').hidden = true;
+  ball = newBall(); clock = 0; flat = null; tilt = { right: 0, away: 0 };
+  state = 'settle'; since = 0;
+});
+// Tapping the table mid game: however you are holding it now is flat.
+canvas.addEventListener('pointerdown', () => { if (state === 'play') setFlat(); });
+
+// ---- drawing
+const still = document.createElement('canvas');
+let scale = 1;
+function paintStill() {
+  if (!canvas.clientWidth) return;
+  scale = canvas.clientWidth * Math.min(3, devicePixelRatio) / L.w;
+  canvas.width = still.width = Math.round(L.w * scale);
+  canvas.height = still.height = Math.round(L.h * scale);
+  const p = still.getContext('2d');
+  p.scale(scale, scale);
+  const wood = p.createLinearGradient(0, 0, L.w, L.h);
+  wood.addColorStop(0, '#e2b878'); wood.addColorStop(0.5, '#d4a362'); wood.addColorStop(1, '#c99654');
+  p.fillStyle = wood; p.fillRect(0, 0, L.w, L.h);
+  for (let i = 0; i < 110; i++) {
+    const x = (i * 37.7) % L.w, bend = 4 * Math.sin(i * 1.7);
+    p.strokeStyle = `rgba(110, 62, 22, ${0.05 + 0.09 * ((i * 13 % 10) / 10)})`;
+    p.lineWidth = 0.5 + (i % 4) * 0.4;
+    p.beginPath(); p.moveTo(x, 0);
+    p.bezierCurveTo(x + bend, L.h * 0.3, x - bend, L.h * 0.6, x + bend * 0.6, L.h);
+    p.stroke();
+  }
+  p.strokeStyle = '#2b1a0ebb'; p.lineWidth = 2; p.lineJoin = p.lineCap = 'round';
+  p.beginPath(); p.moveTo(...L.route[0]);
+  for (let i = 1; i < L.route.length - 1; i++) {
+    const [a, b] = [L.route[i], L.route[i + 1]];
+    p.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  }
+  p.lineTo(...L.goal); p.stroke();
+  p.beginPath(); p.arc(...L.start, 18, 0, 7); p.stroke();
+  for (const [x, y] of L.holes) {
+    const d = p.createRadialGradient(x - 3, y - 4, 3, x, y, L.holeR);
+    d.addColorStop(0, '#0b0604'); d.addColorStop(0.8, '#1c0f07'); d.addColorStop(1, '#4a2b14');
+    p.fillStyle = d; p.beginPath(); p.arc(x, y, L.holeR, 0, 7); p.fill();
+    p.strokeStyle = '#f3d6a077'; p.lineWidth = 1.5; p.beginPath(); p.arc(x, y, L.holeR, 0.3, 2.4); p.stroke();
+  }
+  p.fillStyle = '#8f2f22'; p.beginPath(); p.arc(...L.goal, 25, 0, 7); p.fill();
+  p.fillStyle = '#f5ead2'; p.font = 'italic 15px Georgia, serif'; p.textAlign = 'center'; p.textBaseline = 'middle';
+  p.fillText('home', ...L.goal);
+}
+new ResizeObserver(paintStill).observe(canvas);
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(still, 0, 0);
+  ctx.scale(scale, scale);
+  L.checks.forEach(([x, y], i) => {
+    ctx.fillStyle = i <= ball.check ? '#3f7d58' : '#f5ead266';
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
+  });
+  const sx = 4 + tilt.right * 14, sy = 5 - tilt.away * 14;
+  ctx.fillStyle = '#2a150555';
+  for (const [x, y, w, h] of L.walls) ctx.fillRect(x + sx, y + sy, w, h);
+  if (state !== 'fall') { ctx.beginPath(); ctx.arc(ball.x + sx * 0.8, ball.y + sy * 0.8, L.ballR, 0, 7); ctx.fill(); }
+  const r = state === 'fall' ? L.ballR * Math.max(0, 1 - since * 2.4) : L.ballR;
+  if (r > 0.5) {
+    const s = ctx.createRadialGradient(ball.x - r * 0.4, ball.y - r * 0.45, r * 0.08, ball.x, ball.y, r);
+    s.addColorStop(0, '#fff'); s.addColorStop(0.28, '#d5dade'); s.addColorStop(0.68, '#7f888f');
+    s.addColorStop(0.9, '#4b5359'); s.addColorStop(1, '#8c959b');
+    ctx.fillStyle = s; ctx.beginPath(); ctx.arc(ball.x, ball.y, r, 0, 7); ctx.fill();
+  }
+  for (const [x, y, w, h] of L.walls) {
+    ctx.fillStyle = '#8a5127'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#b87a43'; ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h);
+  }
+}
+
+let before = performance.now(), owed = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - before) / 1000);
+  before = now;
+  since += dt;
+  const held = keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown;
+  if (!felt || held) tilt = { right: ((keys.ArrowRight || 0) - (keys.ArrowLeft || 0)) * 0.12, away: ((keys.ArrowUp || 0) - (keys.ArrowDown || 0)) * 0.12 };
+
+  if (state === 'settle' && since > 0.7) {
+    if (felt || matchMedia('(pointer: fine)').matches) { setFlat(); state = 'play'; }
+    else if (since > 2) card('No tilt here', 'This browser is not sharing the motion sensor. Try opening the link in Chrome.', 'Try again');
+  } else if (state === 'play') {
+    clock += dt;
+    for (owed += dt; owed >= 1 / 240 && state === 'play'; owed -= 1 / 240) {
+      const what = step(ball, tilt, 1 / 240);
+      if (ball.knock) knock(ball.knock);
+      if (what === 'fall') { state = 'fall'; since = 0; navigator.vibrate?.(70); }
+      if (what === 'win') {
+        navigator.vibrate?.([40, 60, 40, 60, 120]);
+        const first = !best || clock < best;
+        if (first) { best = clock; try { localStorage.setItem('labyrinth-best', best); } catch {} }
+        card('You made it home!', `${clock.toFixed(1)} seconds${first ? ', your best yet' : ''}`, 'Play again');
+      }
+    }
+  } else if (state === 'fall' && since > 0.8) { ball = newBall(ball.check); state = 'play'; }
+
+  draw();
+  $('#time').textContent = clock.toFixed(1);
+  $('#best').textContent = best ? `best ${best.toFixed(1)}` : '';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
