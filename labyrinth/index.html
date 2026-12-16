@@ -12,11 +12,16 @@
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
   body { background: radial-gradient(ellipse at 50% 35%, #35524a, #16241f 75%); color: #f1e4c8; font: 18px/1.4 Georgia, serif;
          display: flex; flex-direction: column; align-items: center; height: 100dvh;
-         padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+         padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   header { width: 100%; display: flex; justify-content: space-between; padding: 2px 6px 8px; font-variant-numeric: tabular-nums; }
   main { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
-  #box { width: min(100cqw, calc(100cqh * 0.6364)); aspect-ratio: 420 / 660; padding: min(2.4cqw, 1.5cqh);
+  #box { width: min(100cqw, calc(100cqh * 0.6364)); aspect-ratio: 420 / 660; padding: min(2.4cqw, 1.5cqh); position: relative;
          background: linear-gradient(135deg, #7a4523, #54290f 55%, #6d3b1c); border-radius: 10px; box-shadow: 0 14px 34px #0009, inset 0 0 0 2px #93582f; }
+  .wide #box { width: min(100cqw, calc(100cqh * 1.5714)); aspect-ratio: 660 / 420; padding: min(1.5cqw, 2.4cqh); }
+  .wide header { position: absolute; top: 0; left: 0; padding: 12px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); pointer-events: none; }
+  #count { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; font-size: 110px; line-height: 1; color: #f5ead2; text-shadow: 0 4px 18px #000c; pointer-events: none; }
+  #count small { font-size: 22px; margin-top: 12px; }
+  #count[hidden] { display: none; }
   canvas { width: 100%; height: 100%; display: block; border-radius: 3px; }
   #card { position: fixed; inset: 0; display: grid; place-items: center; background: #0f1a16aa; padding: 24px; }
   #card[hidden] { display: none; }
@@ -24,18 +29,21 @@
   h1 { font-size: 30px; font-weight: normal; line-height: 1.2; }
   p { margin: 12px 0 22px; text-wrap: balance; }
   button { font: 24px Georgia, serif; color: #fff6e2; background: #8f2f22; border: 0; border-radius: 8px; padding: 14px 44px; min-height: 60px; touch-action: manipulation; }
+  #up { display: block; margin: 12px auto -10px; background: none; color: #6b4526; font-size: 17px; min-height: 44px; padding: 8px 16px; text-decoration: underline; }
   button:focus-visible { outline: 3px solid #3a2412; outline-offset: 3px; }
 </style>
 </head>
 <body>
 <header><span id="time">0.0</span><span id="best"></span></header>
-<main><div id="box"><canvas id="c"></canvas></div></main>
-<div id="card"><div><h1 id="head">Labyrinth</h1><p id="text">Tilt your phone to roll the silver ball home. Mind the holes!</p><button id="go">Start</button></div></div>
+<main><div id="box"><canvas id="c"></canvas><div id="count" hidden><b></b><small>hold it how you like</small></div></div></main>
+<div id="card"><div><h1 id="head">Labyrinth</h1><p id="text">Turn your phone sideways and tilt it to roll the silver ball home. Mind the holes!</p><button id="go">Start</button><button id="up">play upright</button></div></div>
 <script type="module">
-import { neutral, tiltFrom, newBall, step, LEVEL as L } from './game.mjs';
+import { neutral, tiltFrom, newBall, step, turned, LEVEL } from './game.mjs';
 
 const $ = s => document.querySelector(s);
 const canvas = $('#c'), ctx = canvas.getContext('2d');
+const TALL = LEVEL, WIDE = turned(LEVEL);
+let L = TALL, way = 'landscape';
 let ball = newBall(), state = 'card', since = 0, clock = 0, best = null;
 let felt = null, flat = null, tilt = { right: 0, away: 0 }, keys = {}, buzzed = 0, awake = null;
 try { best = Number(localStorage.getItem('labyrinth-best')) || null; } catch {}
@@ -76,7 +84,7 @@ function card(head, text, go) {
   $('#card').hidden = false;
   state = 'card';
 }
-$('#go').addEventListener('click', async () => {
+async function start() {
   audio ??= new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
   try { // iPhones ask first, and only right after a tap
@@ -84,12 +92,24 @@ $('#go').addEventListener('click', async () => {
       return card('No tilt', 'The game needs to feel the phone move. Close this page, open it again, and choose Allow.', 'Try again');
   } catch {}
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
-  try { await screen.orientation?.lock?.('portrait'); } catch {}
+  try { await screen.orientation?.lock?.(way); } catch {}
   stayAwake();
   $('#card').hidden = true;
-  ball = newBall(); clock = 0; flat = null; tilt = { right: 0, away: 0 };
+  ball = newBall(-1, L); clock = 0; flat = null; tilt = { right: 0, away: 0 };
   state = 'settle'; since = 0;
-});
+}
+$('#go').addEventListener('click', start);
+$('#up').addEventListener('click', () => { way = way === 'portrait' ? 'landscape' : 'portrait'; $('#up').textContent = way === 'portrait' ? 'play sideways' : 'play upright'; start(); });
+// The table follows the screen. Turning it swaps x and y, so a game in progress carries over.
+function layTable() {
+  const next = innerWidth > innerHeight ? WIDE : TALL;
+  if (next === L) return;
+  L = next;
+  document.body.classList.toggle('wide', L === WIDE);
+  Object.assign(ball, { x: ball.y, y: ball.x, vx: ball.vy, vy: ball.vx });
+}
+addEventListener('resize', layTable);
+layTable();
 // Tapping the table mid game: however you are holding it now is flat.
 canvas.addEventListener('pointerdown', () => { if (state === 'play') setFlat(); });
 
@@ -167,13 +187,15 @@ function frame(now) {
   const held = keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown;
   if (!felt || held) tilt = { right: ((keys.ArrowRight || 0) - (keys.ArrowLeft || 0)) * 0.12, away: ((keys.ArrowUp || 0) - (keys.ArrowDown || 0)) * 0.12 };
 
-  if (state === 'settle' && since > 0.7) {
+  $('#count').hidden = state !== 'settle' || since >= 3;
+  if (state === 'settle' && since < 3) $('#count b').textContent = 3 - Math.floor(since);
+  else if (state === 'settle') {
     if (felt || matchMedia('(pointer: fine)').matches) { setFlat(); state = 'play'; }
-    else if (since > 2) card('No tilt here', 'This browser is not sharing the motion sensor. Try opening the link in Chrome.', 'Try again');
+    else card('No tilt here', 'This browser is not sharing the motion sensor. Try opening the link in Chrome.', 'Try again');
   } else if (state === 'play') {
     clock += dt;
     for (owed += dt; owed >= 1 / 240 && state === 'play'; owed -= 1 / 240) {
-      const what = step(ball, tilt, 1 / 240);
+      const what = step(ball, tilt, 1 / 240, L);
       if (ball.knock) knock(ball.knock);
       if (what === 'fall') { state = 'fall'; since = 0; navigator.vibrate?.(70); }
       if (what === 'win') {
@@ -183,7 +205,7 @@ function frame(now) {
         card('You made it home!', `${clock.toFixed(1)} seconds${first ? ', your best yet' : ''}`, 'Play again');
       }
     }
-  } else if (state === 'fall' && since > 0.8) { ball = newBall(ball.check); state = 'play'; }
+  } else if (state === 'fall' && since > 0.8) { ball = newBall(ball.check, L); state = 'play'; }
 
   draw();
   $('#time').textContent = clock.toFixed(1);

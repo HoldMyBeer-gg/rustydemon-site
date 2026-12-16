@@ -1,7 +1,7 @@
 // node --test labyrinth/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neutral, tiltFrom, newBall, step, LEVEL as L } from './game.mjs';
+import { neutral, tiltFrom, newBall, step, turned, LEVEL as L } from './game.mjs';
 
 const near = (a, b, e = 0.01) => assert.ok(Math.abs(a - b) < e, `${a} is not within ${e} of ${b}`);
 const rad = d => d * Math.PI / 180;
@@ -85,5 +85,21 @@ test('the painted route is passable and visits every checkpoint', () => {
       const dx = x - Math.max(wx, Math.min(x, wx + w)), dy = y - Math.max(wy, Math.min(y, wy + h));
       assert.ok(Math.hypot(dx, dy) > L.ballR + 6, `wall ${wx},${wy} near ${x},${y}`);
     }
+  }
+});
+
+test('the sideways table is the same maze on its side', () => {
+  const T = turned(L);
+  assert.deepEqual([T.w, T.h], [L.h, L.w]);
+  assert.deepEqual(turned(T), L);
+  const b = newBall(-1, T);
+  assert.deepEqual([b.x, b.y], [L.start[1], L.start[0]]);
+  [b.x, b.y] = T.goal;
+  assert.equal(step(b, { right: 0, away: 0 }, 1 / 240, T), 'win');
+  const w = newBall(-1, T);
+  w.x = 60; w.y = 100; w.vx = 5000;
+  for (let i = 0; i < 480; i++) {
+    step(w, { right: 0.5, away: 0 }, 1 / 240, { ...T, holes: [] });
+    assert.ok(w.x < 123, `ball reached x=${w.x}`);
   }
 });

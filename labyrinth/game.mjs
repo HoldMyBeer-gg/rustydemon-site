@@ -31,6 +31,14 @@ export const LEVEL = {
           [270, 464], [180, 434], [85, 464], [50, 512], [55, 570], [160, 560], [250, 592], [350, 580]],
 };
 
+// The same maze laid on its side, for a phone held in both hands.
+export const turned = L => ({
+  ...L, w: L.h, h: L.w,
+  start: [...L.start].reverse(), goal: [...L.goal].reverse(),
+  checks: L.checks.map(([x, y]) => [y, x]), holes: L.holes.map(([x, y]) => [y, x]), route: L.route.map(([x, y]) => [y, x]),
+  walls: L.walls.map(([x, y, w, h]) => [y, x, h, w]),
+});
+
 const PULL = 1300, DRAG = 0.9, BOUNCE = 0.35, TOP_SPEED = 900, LEAN = 0.5;
 
 // check: the last checkpoint reached, or -1 for the very start.
