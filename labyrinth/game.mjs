@@ -39,7 +39,7 @@ export const turned = L => ({
   walls: L.walls.map(([x, y, w, h]) => [y, x, h, w]),
 });
 
-const PULL = 1300, DRAG = 0.9, BOUNCE = 0.35, TOP_SPEED = 900, LEAN = 0.5;
+const PULL = 2400, DRAG = 0.9, BOUNCE = 0.35, TOP_SPEED = 900, LEAN = 0.5;
 
 // check: the last checkpoint reached, or -1 for the very start.
 export function newBall(check = -1, L = LEVEL) {

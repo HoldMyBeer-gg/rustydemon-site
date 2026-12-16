@@ -103,3 +103,10 @@ test('the sideways table is the same maze on its side', () => {
     assert.ok(w.x < 123, `ball reached x=${w.x}`);
   }
 });
+
+test('a six degree lean crosses an aisle in about a second', () => {
+  const b = newBall(-1, { ...L, holes: [] });
+  let t = 0;
+  while (b.x < L.start[0] + 100 && t < 5) { step(b, { right: Math.sin(rad(6)), away: 0 }, 1 / 240, { ...L, holes: [] }); t += 1 / 240; }
+  assert.ok(t > 0.7 && t < 1.15, `took ${t.toFixed(2)}s`);
+});

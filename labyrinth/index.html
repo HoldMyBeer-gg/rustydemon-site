@@ -45,14 +45,16 @@ const canvas = $('#c'), ctx = canvas.getContext('2d');
 const TALL = LEVEL, WIDE = turned(LEVEL);
 let L = TALL, way = 'landscape';
 let ball = newBall(), state = 'card', since = 0, clock = 0, best = null;
-let felt = null, flat = null, tilt = { right: 0, away: 0 }, keys = {}, buzzed = 0, awake = null;
+let felt = null, feltAt = 0, flat = null, tilt = { right: 0, away: 0 }, keys = {}, buzzed = 0, awake = null;
 try { best = Number(localStorage.getItem('labyrinth-best')) || null; } catch {}
 
 // ---- feeling the tilt
 addEventListener('devicemotion', e => {
   const g = e.accelerationIncludingGravity;
   if (!g || g.x === null) return;
-  const now = [g.x, g.y, g.z], k = 1 - Math.exp(-(e.interval || 16) / 50); // smooth out hand shake
+  // Smooth out hand shake. Timed here because e.interval is seconds on some browsers, milliseconds on others.
+  const at = performance.now(), now = [g.x, g.y, g.z], k = 1 - Math.exp(-Math.min(100, at - feltAt) / 50);
+  feltAt = at;
   felt = felt ? felt.map((v, i) => v + (now[i] - v) * k) : now;
   if (flat) tilt = tiltFrom(felt, flat);
 });
