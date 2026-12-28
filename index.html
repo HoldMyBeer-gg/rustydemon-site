@@ -109,10 +109,6 @@
         <div class="game-head"><h3>Warcraft III: Reforged</h3><span class="tag">w3</span></div>
         <p>Textured models in the 3D viewer, with export as glTF or OBJ.</p>
       </li>
-      <li id="game-fenris">
-        <div class="game-head"><h3>Diablo IV</h3><span class="tag">fenris</span></div>
-        <p>Battle.net and Steam installs. Textures, skill data and movies preview in the app.</p>
-      </li>
       <li id="game-d3">
         <div class="game-head"><h3>Diablo III</h3><span class="tag">d3</span></div>
         <p>Every file named from the game's own tables. Models, textures, text, and animated export.</p>
@@ -128,6 +124,10 @@
       <li id="game-s1">
         <div class="game-head"><h3>StarCraft</h3><span class="tag">s1</span></div>
         <p>Unit and building sprites preview as sheets of frames.</p>
+      </li>
+      <li id="game-fenris">
+        <div class="game-head"><h3>Diablo IV</h3><span class="tag">fenris</span></div>
+        <p>Battle.net and Steam installs. Textures, skill data and movies preview in the app.</p>
       </li>
       <li id="game-osi">
         <div class="game-head"><h3>Diablo II: Resurrected</h3><span class="tag">osi</span></div>
@@ -169,13 +169,19 @@
         <div class="window"><img loading="lazy" src="media/sc1_grp.png" width="1230" height="816" alt="A StarCraft unit sprite sheet in the preview panel on Steam Deck"></div>
         <figcaption><strong>StarCraft sprite</strong><span class="os">Steam Deck</span></figcaption>
       </figure>
-      <figure>
-        <div class="window"><img loading="lazy" src="media/d4_tex.png" width="1230" height="816" alt="A Diablo IV texture in the preview panel"></div>
-        <figcaption><strong>Diablo IV texture</strong></figcaption>
-      </figure>
-      <figure>
-        <div class="window"><img loading="lazy" src="media/d4_pow.png" width="1230" height="816" alt="Diablo IV skill data shown as readable text with its formulas"></div>
-        <figcaption><strong>Diablo IV skill data</strong></figcaption>
+    </div>
+  </section>
+
+  <section id="characters">
+    <div class="split">
+      <div>
+        <p class="eyebrow">WoW characters</p>
+        <h2>Dress a character by set name</h2>
+        <p class="sub">Pick a race and sex, type part of an armour set's name, and the pieces go on: painted cloth on the skin, robes and cuffs swapped in, helm and shoulders on the skeleton.</p>
+        <p class="sub">It is built and tested on World of Warcraft Forever, and reads everything from your own install. Export the dressed character as OBJ with its textures.</p>
+      </div>
+      <figure class="window">
+        <img loading="lazy" src="media/wow_character_viewer.png" width="899" height="928" alt="A Skyborne character wearing an armour set in Rusty Demon's model window">
       </figure>
     </div>
   </section>
@@ -212,27 +218,11 @@
         <p class="eyebrow">Command line</p>
         <h2>Batch export without the window</h2>
         <p class="sub">The source also builds <code>rustydemon-cli</code> for scripts: pick files by path, pattern or file ID and write them to a folder.</p>
-<pre tabindex="0"><span class="p">$</span> cargo run --release -p rustydemon-cli -- \
-    --archive <span class="s">"~/.steam/steam/steamapps/common/Diablo IV"</span> \
-    --path <span class="s">"**/cinematics/*.vid"</span> \
+<pre tabindex="0"><span class="p">$</span> cargo run --release -p rustydemon-cli -- export \
+    --archive <span class="s">"/path/to/Warcraft III"</span> \
+    --path <span class="s">"**/footman*.mdx"</span> \
     --output ./out</pre>
       </div>
-    </div>
-  </section>
-
-  <section id="steam">
-    <p class="eyebrow">Steam Diablo IV</p>
-    <h2>The Steam build opens too</h2>
-    <p class="sub">Diablo IV on Steam stores its files in a different layout from the Battle.net version, one that older archive tools were written before. Rusty Demon reads both and tells them apart on its own.</p>
-    <div class="table-scroll">
-      <table>
-        <thead><tr><th scope="col"></th><th scope="col">Battle.net</th><th scope="col">Steam</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Starts from</th><td><code>.build.info</code></td><td><code>Data/.build.config</code></td></tr>
-          <tr><th scope="row">Archive files</th><td><code>data.NNN</code></td><td><code>meta.dat</code> and <code>payload.dat</code> pairs</td></tr>
-          <tr><th scope="row">Where a file is</th><td>Looked up in index files</td><td>Packed into the file's own key</td></tr>
-        </tbody>
-      </table>
     </div>
   </section>
 
