@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rusty Demon: explore Blizzard game archives</title>
-<meta name="description" content="Rusty Demon opens the archives Blizzard games ship in. Browse, search, preview and export models, textures, sprites and data from World of Warcraft, Diablo, StarCraft and more. Windows, macOS, Linux and Steam Deck.">
+<title>Rusty Demon: explore game archives</title>
+<meta name="description" content="Rusty Demon opens the archives games ship in. Browse, search, preview and export models, textures, sprites and data from World of Warcraft, Diablo, StarCraft, Star Wars: The Old Republic, Dragon Age: Inquisition and more. Windows, macOS, Linux and Steam Deck.">
 <link rel="canonical" href="https://rustydemon.holdmybeer.gg/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rustydemon.holdmybeer.gg/">
-<meta property="og:title" content="Rusty Demon: explore Blizzard game archives">
-<meta property="og:description" content="Browse, search, preview and export what is inside World of Warcraft, Diablo, StarCraft and more. Windows, macOS, Linux and Steam Deck.">
+<meta property="og:title" content="Rusty Demon: explore game archives">
+<meta property="og:description" content="Browse, search, preview and export what is inside World of Warcraft, Diablo, StarCraft, Star Wars: The Old Republic, Dragon Age: Inquisition and more. Windows, macOS, Linux and Steam Deck.">
 <meta property="og:image" content="https://rustydemon.holdmybeer.gg/media/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Rusty Demon: explore Blizzard game archives">
-<meta name="twitter:description" content="Browse, search, preview and export what is inside World of Warcraft, Diablo, StarCraft and more.">
+<meta name="twitter:title" content="Rusty Demon: explore game archives">
+<meta name="twitter:description" content="Browse, search, preview and export what is inside World of Warcraft, Diablo, StarCraft, Star Wars: The Old Republic, Dragon Age: Inquisition and more.">
 <meta name="twitter:image" content="https://rustydemon.holdmybeer.gg/media/og.jpg">
 <meta name="theme-color" content="#0a0e14">
 <link rel="icon" type="image/png" href="media/favicon.png">
@@ -30,7 +30,7 @@
   "alternateName": "rustydemon",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows, macOS, Linux",
-  "description": "An explorer for the CASC and MPK archives Blizzard games ship in: browse, search, preview and export models, textures, sprites and data.",
+  "description": "An explorer for the CASC, MPK, MYP and Frostbite archives games ship in: browse, search, preview and export models, textures, sprites and data.",
   "url": "https://rustydemon.holdmybeer.gg/",
   "codeRepository": "https://github.com/HoldMyBeer-gg/rustydemon",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -56,6 +56,24 @@
   </nav>
 </div>
 
+<nav class="game-bar" aria-label="Supported games">
+  <ul>
+    <li><a href="#game-wow">World of Warcraft</a></li>
+    <li><a href="#game-w3">Warcraft III</a></li>
+    <li><a href="#game-osi">Diablo II: Resurrected</a></li>
+    <li><a href="#game-d3">Diablo III</a></li>
+    <li><a href="#game-fenris">Diablo IV</a></li>
+    <li><a href="#game-anbs">Diablo Immortal</a></li>
+    <li><a href="#game-s1">StarCraft</a></li>
+    <li><a href="#game-s2">StarCraft II</a></li>
+    <li><a href="#game-more">Heroes of the Storm</a></li>
+    <li><a href="#game-more">Overwatch</a></li>
+    <li><a href="#game-more">Hearthstone</a></li>
+    <li><a href="#game-swtor">SWTOR</a></li>
+    <li><a href="#game-dai">Dragon Age: Inquisition</a></li>
+  </ul>
+</nav>
+
 <main id="main">
 <div class="wrap">
 
@@ -64,9 +82,9 @@
       <div class="emblem" aria-hidden="true">
         <img src="media/emblem.png" alt="" width="176" height="176">
       </div>
-      <p class="eyebrow">CASC and MPK explorer</p>
+      <p class="eyebrow">Game archive explorer</p>
       <h1>See what is inside the game.</h1>
-      <p class="lede">Rusty Demon opens the archives Blizzard games ship in. Browse every file, search by name, preview models and textures, and export them for Blender. It runs on Windows, macOS, Linux and Steam Deck.</p>
+      <p class="lede">Rusty Demon opens the archives games ship in: CASC, MPK, MYP and Frostbite. Browse every file, search by name, preview models and textures, and export them for Blender. It runs on Windows, macOS, Linux and Steam Deck.</p>
       <div class="cta">
         <a class="btn primary" href="#download">Download <span data-version></span></a>
         <a class="btn ghost" href="https://github.com/HoldMyBeer-gg/rustydemon">Source on GitHub</a>
@@ -83,35 +101,47 @@
     <h2>Point it at an install folder</h2>
     <p class="sub">Choose <strong>File, Open Game Directory</strong> and pick the folder the game lives in. Rusty Demon works out which game it is. The tag beside each name is the product code the app shows once the game is open.</p>
     <ul class="games">
-      <li>
+      <li id="game-wow">
         <div class="game-head"><h3>World of Warcraft</h3><span class="tag">wow</span></div>
         <p>Models in the 3D viewer, BLP textures, and export of models with bones and animations.</p>
       </li>
-      <li>
+      <li id="game-w3">
+        <div class="game-head"><h3>Warcraft III: Reforged</h3><span class="tag">w3</span></div>
+        <p>Textured models in the 3D viewer, with export as glTF or OBJ.</p>
+      </li>
+      <li id="game-fenris">
         <div class="game-head"><h3>Diablo IV</h3><span class="tag">fenris</span></div>
         <p>Battle.net and Steam installs. Textures, skill data and movies preview in the app.</p>
       </li>
-      <li>
+      <li id="game-d3">
         <div class="game-head"><h3>Diablo III</h3><span class="tag">d3</span></div>
         <p>Every file named from the game's own tables. Models, textures, text, and animated export.</p>
       </li>
-      <li>
+      <li id="game-anbs">
         <div class="game-head"><h3>Diablo Immortal</h3><span class="tag">anbs</span></div>
         <p>Reads the MPK packages this game uses. Meshes open painted with their textures.</p>
       </li>
-      <li>
+      <li id="game-s2">
         <div class="game-head"><h3>StarCraft II</h3><span class="tag">s2</span></div>
         <p>Textured models in the 3D viewer, DDS textures, and export with bones and animations.</p>
       </li>
-      <li>
+      <li id="game-s1">
         <div class="game-head"><h3>StarCraft</h3><span class="tag">s1</span></div>
         <p>Unit and building sprites preview as sheets of frames.</p>
       </li>
-      <li>
+      <li id="game-osi">
         <div class="game-head"><h3>Diablo II: Resurrected</h3><span class="tag">osi</span></div>
         <p>Opens the newer storage layout, with files spread over more than one data folder.</p>
       </li>
-      <li>
+      <li id="game-swtor">
+        <div class="game-head"><h3>Star Wars: The Old Republic</h3><span class="tag">swtor</span></div>
+        <p>Reads the MYP archives. Models open painted with their textures and export as OBJ.</p>
+      </li>
+      <li id="game-dai">
+        <div class="game-head"><h3>Dragon Age: Inquisition</h3><span class="tag">dai</span></div>
+        <p>Reads the Frostbite archives, patch included. Textured models export as OBJ, textures as PNG.</p>
+      </li>
+      <li id="game-more">
         <div class="game-head"><h3>And more</h3><span class="tag">hero</span><span class="tag">pro</span><span class="tag">hs</span></div>
         <p>Heroes of the Storm, Overwatch and Hearthstone open for browsing, search and raw export.</p>
       </li>
@@ -123,6 +153,14 @@
     <h2>Look before you export</h2>
     <p class="sub">Select a file and the right panel shows it: a model you can turn, a texture, a sprite sheet, or the readable form of a data file. Each kind of file brings its own export buttons.</p>
     <div class="shots">
+      <figure>
+        <div class="window"><img loading="lazy" src="media/swtor_gr2.png" width="1230" height="816" alt="A rancor mount from Star Wars: The Old Republic, textured, in the 3D preview on Windows"></div>
+        <figcaption><strong>Star Wars: The Old Republic model</strong><span class="os">Windows</span></figcaption>
+      </figure>
+      <figure>
+        <div class="window"><img loading="lazy" src="media/dai_mesh.png" width="1230" height="816" alt="The head of Solas from Dragon Age: Inquisition, textured, in the 3D preview on Windows"></div>
+        <figcaption><strong>Dragon Age: Inquisition mesh</strong><span class="os">Windows</span></figcaption>
+      </figure>
       <figure>
         <div class="window"><img loading="lazy" src="media/di_mesh.png" width="1230" height="816" alt="A Diablo Immortal barbarian armour mesh, textured, in the 3D preview on macOS"></div>
         <figcaption><strong>Diablo Immortal mesh</strong><span class="os">macOS</span></figcaption>
@@ -153,7 +191,7 @@
       </div>
       <div class="card">
         <h3>Textures and sprites</h3>
-        <p>PNG, decoded from BLP, DDS and the Diablo texture formats.</p>
+        <p>PNG, decoded from BLP, DDS, and the Diablo and Frostbite texture formats.</p>
       </div>
       <div class="card">
         <h3>Movies and everything else</h3>
@@ -242,7 +280,7 @@
 <footer>
   <div class="wrap foot">
     <p>Rusty Demon is free software under AGPL-3.0 with the Commons Clause, for personal and educational use. Made by <a href="https://github.com/jabberwock">jabberwock</a> at <a href="https://github.com/HoldMyBeer-gg">HoldMyBeer</a>.</p>
-    <p>This project has no connection to Blizzard Entertainment. Game names and artwork belong to their owners. You need your own copy of a game to open it.</p>
+    <p>This project has no connection to Blizzard Entertainment, Electronic Arts or any other game company. Game names and artwork belong to their owners. You need your own copy of a game to open it.</p>
     <p class="foot-links"><a href="https://github.com/HoldMyBeer-gg/rustydemon">GitHub</a><a href="https://github.com/HoldMyBeer-gg/rustydemon/releases">Releases</a><a href="https://github.com/HoldMyBeer-gg/rustydemon/issues">Report a problem</a></p>
   </div>
 </footer>
